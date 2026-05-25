@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>iPhone 14 Pro Max — Trouvaille</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ── Styles spécifiques Product Detail ── */
+
+    /* Breadcrumb */
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      padding: 20px 0 28px;
+      flex-wrap: wrap;
+    }
+    .breadcrumb a { transition: color var(--transition); }
+    .breadcrumb a:hover { color: var(--accent); }
+    .breadcrumb .sep { opacity: 0.4; }
+    .breadcrumb .current { color: var(--text-primary); font-weight: 500; }
+
+    /* Layout principal */
+    .product-layout {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 40px;
+      align-items: start;
+    }
+
+    /* Galerie images */
+    .product-gallery { position: sticky; top: 84px; }
+    .main-image {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: var(--radius-xl);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 120px;
+      margin-bottom: 14px;
+      transition: background var(--transition);
+      overflow: hidden;
+      position: relative;
+    }
+    .main-image .img-badge {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 50px;
+    }
+    .thumbnails {
+      display: flex;
+      gap: 10px;
+    }
+    .thumb {
+      width: 72px; height: 72px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      cursor: pointer;
+      transition: border-color var(--transition), transform var(--transition);
+      flex-shrink: 0;
+    }
+    .thumb:hover  { border-color: var(--accent); transform: scale(1.04); }
+    .thumb.active { border-color: var(--accent); }
+
+    /* Infos produit */
+    .product-info {}
+    .product-category-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-light);
+      padding: 4px 12px;
+      border-radius: 50px;
+      margin-bottom: 12px;
+    }
+    [data-theme="dark"] .product-category-tag {
+      background: rgba(99,102,241,0.15);
+    }
+    .product-title {
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.25;
+      margin-bottom: 14px;
+      letter-spacing: -0.3px;
+    }
+
+    /* Prix */
+    .price-block {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .price-main {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+    .price-currency {
+      font-size: 16px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .price-negotiable {
+      font-size: 13px;
+      color: var(--success);
+      font-weight: 600;
+      background: rgba(16,185,129,0.1);
+      padding: 3px 10px;
+      border-radius: 50px;
+    }
+
+    /* Méta-infos (localisation, date) */
+    .meta-row {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+    .meta-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+    .meta-item .meta-icon { font-size: 16px; }
+
+    /* Description */
+    .desc-block { margin-bottom: 28px; }
+    .desc-block h3 {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+    }
+    .desc-block p {
+      font-size: 15px;
+      color: var(--text-secondary);
+      line-height: 1.75;
+    }
+
+    /* Caractéristiques */
+    .specs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+    .spec-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      transition: background var(--transition);
+    }
+    .spec-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 3px;
+    }
+    .spec-value {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    /* Sidebar vendeur */
+    .seller-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      margin-bottom: 16px;
+      transition: background var(--transition), border-color var(--transition);
+    }
+    .seller-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .seller-avatar {
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+    .seller-name {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .seller-verified {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12.5px;
+      color: var(--success);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+    .seller-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding: 14px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+      text-align: center;
+    }
+    .seller-stat-num {
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .seller-stat-label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .contact-btns { display: flex; flex-direction: column; gap: 10px; }
+
+    /* Sécurité */
+    .safety-card {
+      background: rgba(16,185,129,0.06);
+      border: 1px solid rgba(16,185,129,0.2);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+    [data-theme="dark"] .safety-card {
+      background: rgba(16,185,129,0.05);
+    }
+    .safety-card .safety-title {
+      font-weight: 700;
+      color: var(--success);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Produits similaires */
+    .similar-section { padding: 40px 0; }
+
+    @media (max-width: 900px) {
+      .product-layout {
+        grid-template-columns: 1fr;
+      }
+      .product-gallery { position: static; }
+      .specs-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 500px) {
+      .specs-grid { grid-template-columns: 1fr; }
+      .seller-stats { grid-template-columns: repeat(3,1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ════ NAVBAR ════ -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="nav-logo">Trouvaille <span class="dot"></span></a>
+      <div class="nav-search">
+        <span class="search-icon">🔍</span>
+        <input type="text" placeholder="Rechercher…">
+      </div>
+      <div class="nav-actions">
+        <a href="index.html"   class="nav-link">Accueil</a>
+        <a href="login.html"   class="nav-link">Connexion</a>
+        <a href="create-product.html" class="btn btn-primary btn-sm">+ Publier</a>
+        <button class="theme-toggle" id="themeToggle">🌙</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+
+    <!-- ════ BREADCRUMB ════ -->
+    <nav class="breadcrumb">
+      <a href="index.html">Accueil</a>
+      <span class="sep">›</span>
+      <a href="#">Téléphones</a>
+      <span class="sep">›</span>
+      <span class="current">iPhone 14 Pro Max 256 Go</span>
+    </nav>
+
+    <!-- ════ LAYOUT PRODUIT ════ -->
+    <div class="product-layout">
+
+      <!-- ── Galerie (gauche) ── -->
+      <div class="product-gallery animate-fade-up">
+        <div class="main-image">
+          📱
+          <span class="img-badge">Quasi neuf</span>
+        </div>
+        <div class="thumbnails">
+          <div class="thumb active">📱</div>
+          <div class="thumb">🔋</div>
+          <div class="thumb">📦</div>
+          <div class="thumb">🎧</div>
+        </div>
+      </div>
+
+      <!-- ── Infos + Sidebar (droite) ── -->
+      <div class="animate-fade-up" style="animation-delay:0.1s;">
+
+        <!-- Catégorie -->
+        <div class="product-category-tag">📱 Téléphones & Tablettes</div>
+
+        <!-- Titre -->
+        <h1 class="product-title">iPhone 14 Pro Max 256 Go — Deep Purple, Quasi neuf</h1>
+
+        <!-- Prix -->
+        <div class="price-block">
+          <div class="price-main">385 000 <span class="price-currency">FCFA</span></div>
+          <span class="price-negotiable">Prix négociable</span>
+        </div>
+
+        <!-- Méta -->
+        <div class="meta-row">
+          <div class="meta-item">
+            <span class="meta-icon">📍</span> Yaoundé, Bastos
+          </div>
+          <div class="meta-item">
+            <span class="meta-icon">🕐</span> Publié il y a 2h
+          </div>
+          <div class="meta-item">
+            <span class="meta-icon">👁</span> 148 vues
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Description -->
+        <div class="desc-block">
+          <h3>Description</h3>
+          <p>
+            iPhone 14 Pro Max 256 Go en excellent état, utilisé seulement 6 mois.
+            Aucune rayure visible, batterie à 94%, face ID parfaitement fonctionnel.
+            Vendu avec la boîte d'origine, le câble Lightning USB-C, et les
+            écouteurs d'origine jamais utilisés.
+            <br><br>
+            Raison de la vente : passage à un autre modèle.
+            Accessoires inclus : coque de protection, film verre trempé posé.
+            Paiement en cash uniquement. Possibilité de vérifier le produit sur place.
+          </p>
+        </div>
+
+        <!-- Caractéristiques -->
+        <div class="desc-block">
+          <h3>Caractéristiques</h3>
+        </div>
+        <div class="specs-grid">
+          <div class="spec-item">
+            <div class="spec-label">Marque</div>
+            <div class="spec-value">Apple</div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-label">Modèle</div>
+            <div class="spec-value">iPhone 14 Pro Max</div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-label">Stockage</div>
+            <div class="spec-value">256 Go</div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-label">Couleur</div>
+            <div class="spec-value">Deep Purple</div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-label">État</div>
+            <div class="spec-value">Quasi neuf</div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-label">Batterie</div>
+            <div class="spec-value">94%</div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-label">RAM</div>
+            <div class="spec-value">6 Go</div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-label">Écran</div>
+            <div class="spec-value">6,7" OLED</div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- ── Sidebar vendeur ── -->
+        <div class="seller-card">
+          <div class="seller-header">
+            <div class="seller-avatar">👤</div>
+            <div>
+              <div class="seller-name">Jean-Paul Mbarga</div>
+              <div class="seller-verified">✅ Vendeur vérifié</div>
+            </div>
+            <button class="btn btn-ghost btn-sm" style="margin-left:auto;">Voir profil</button>
+          </div>
+
+          <div class="seller-stats">
+            <div>
+              <div class="seller-stat-num">47</div>
+              <div class="seller-stat-label">Annonces</div>
+            </div>
+            <div>
+              <div class="seller-stat-num">4.9★</div>
+              <div class="seller-stat-label">Note</div>
+            </div>
+            <div>
+              <div class="seller-stat-num">2 ans</div>
+              <div class="seller-stat-label">Membre</div>
+            </div>
+          </div>
+
+          <div class="contact-btns">
+            <button class="btn btn-whatsapp btn-full">
+              💬 Contacter sur WhatsApp
+            </button>
+            <button class="btn btn-primary btn-full">
+              📞 Afficher le numéro
+            </button>
+            <button class="btn btn-ghost btn-full fav-btn">
+              🤍 Mettre en favoris
+            </button>
+          </div>
+        </div>
+
+        <!-- Sécurité -->
+        <div class="safety-card">
+          <div class="safety-title">🛡️ Conseils de sécurité</div>
+          Ne payez jamais en avance sans avoir vu le produit.
+          Préférez les transactions en personne dans un lieu public.
+          En cas de doute, signalez l'annonce.
+        </div>
+
+      </div><!-- /droite -->
+    </div><!-- /product-layout -->
+
+    <!-- ════ ANNONCES SIMILAIRES ════ -->
+    <div class="similar-section">
+      <div class="section-head">
+        <div>
+          <div class="section-title">Annonces similaires</div>
+          <div class="section-subtitle">D'autres produits dans la même catégorie</div>
+        </div>
+        <a href="index.html" class="btn btn-ghost btn-sm">Voir tout →</a>
+      </div>
+      <div class="product-grid">
+        <a href="product-detail.html" class="product-card">
+          <div class="card-img" style="height:180px;background:var(--accent-light);display:flex;align-items:center;justify-content:center;font-size:60px;">📱</div>
+          <div class="card-body">
+            <div class="card-category">Téléphones</div>
+            <div class="card-title">Samsung Galaxy S23 Ultra — 256 Go</div>
+            <div class="card-footer-row">
+              <div class="card-price">320 000 <span class="currency">FCFA</span></div>
+              <div class="card-location">📍 Douala</div>
+            </div>
+          </div>
+        </a>
+        <a href="product-detail.html" class="product-card">
+          <div class="card-img" style="height:180px;background:var(--accent-light);display:flex;align-items:center;justify-content:center;font-size:60px;">📱</div>
+          <div class="card-body">
+            <div class="card-category">Téléphones</div>
+            <div class="card-title">iPhone 13 Pro 128 Go — Argent</div>
+            <div class="card-footer-row">
+              <div class="card-price">270 000 <span class="currency">FCFA</span></div>
+              <div class="card-location">📍 Yaoundé</div>
+            </div>
+          </div>
+        </a>
+        <a href="product-detail.html" class="product-card">
+          <div class="card-img" style="height:180px;background:var(--accent-light);display:flex;align-items:center;justify-content:center;font-size:60px;">📱</div>
+          <div class="card-body">
+            <div class="card-category">Téléphones</div>
+            <div class="card-title">Xiaomi 13T Pro 512 Go — Neuf</div>
+            <div class="card-footer-row">
+              <div class="card-price">195 000 <span class="currency">FCFA</span></div>
+              <div class="card-location">📍 Bafoussam</div>
+            </div>
+          </div>
+        </a>
+        <a href="product-detail.html" class="product-card">
+          <div class="card-img" style="height:180px;background:var(--accent-light);display:flex;align-items:center;justify-content:center;font-size:60px;">📱</div>
+          <div class="card-body">
+            <div class="card-category">Téléphones</div>
+            <div class="card-title">Google Pixel 8 Pro — Obsidian</div>
+            <div class="card-footer-row">
+              <div class="card-price">310 000 <span class="currency">FCFA</span></div>
+              <div class="card-location">📍 Douala</div>
+            </div>
+          </div>
+        </a>
+      </div>
+    </div>
+
+  </div><!-- /container -->
+
+  <!-- ════ FOOTER ════ -->
+  <footer class="footer" style="margin-top:40px;">
+    <div class="container">
+      <div class="footer-bottom" style="justify-content:center;">
+        <span>© 2025 Trouvaille — Marketplace Cameroun</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    // Galerie thumbnails
+    document.querySelectorAll('.thumb').forEach(t => {
+      t.addEventListener('click', function () {
+        document.querySelectorAll('.thumb').forEach(x => x.classList.remove('active'));
+        this.classList.add('active');
+        document.querySelector('.main-image').style.fontSize = '120px';
+      });
+    });
+  </script>
+</body>
+</html>

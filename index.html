@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trouvaille — Marketplace Moderne</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ── Styles spécifiques à la Home Page ── */
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 48px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% -10%, rgba(99,102,241,0.12), transparent);
+      pointer-events: none;
+    }
+    [data-theme="dark"] .hero::before {
+      background: radial-gradient(ellipse 80% 60% at 50% -10%, rgba(99,102,241,0.18), transparent);
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent-light);
+      color: var(--accent);
+      padding: 6px 16px;
+      border-radius: 50px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      animation: fadeUp 0.5s ease both;
+    }
+    [data-theme="dark"] .hero-eyebrow {
+      background: rgba(99,102,241,0.15);
+    }
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(32px, 5vw, 56px);
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.15;
+      margin-bottom: 16px;
+      letter-spacing: -1px;
+      animation: fadeUp 0.5s 0.1s ease both;
+    }
+    .hero h1 .highlight {
+      color: var(--accent);
+      position: relative;
+    }
+    .hero-sub {
+      font-size: 17px;
+      color: var(--text-secondary);
+      max-width: 500px;
+      margin: 0 auto 36px;
+      line-height: 1.65;
+      animation: fadeUp 0.5s 0.18s ease both;
+    }
+    .hero-search {
+      max-width: 580px;
+      margin: 0 auto 44px;
+      display: flex;
+      gap: 10px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 50px;
+      padding: 6px 6px 6px 22px;
+      box-shadow: var(--shadow-md);
+      animation: fadeUp 0.5s 0.26s ease both;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    .hero-search:focus-within {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 4px rgba(99,102,241,0.1), var(--shadow-md);
+    }
+    .hero-search input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 15px;
+      color: var(--text-primary);
+    }
+    .hero-search input::placeholder { color: var(--text-muted); }
+
+    /* Stats */
+    .stats-row {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      margin-top: 8px;
+      animation: fadeUp 0.5s 0.34s ease both;
+      flex-wrap: wrap;
+    }
+    .stat-item { text-align: center; }
+    .stat-number {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+    .stat-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Filtres catégories */
+    .filters-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+      align-items: center;
+    }
+    .filter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 16px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 50px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+    .filter-pill:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .filter-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* Tri */
+    .sort-select {
+      margin-left: auto;
+      padding: 7px 14px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 50px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      outline: none;
+      transition: border-color var(--transition);
+    }
+    .sort-select:focus { border-color: var(--accent); }
+
+    /* Bannière intermédiaire */
+    .mid-banner {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+      border-radius: var(--radius-xl);
+      padding: 36px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      margin: 8px 0 48px;
+      position: relative;
+      overflow: hidden;
+    }
+    .mid-banner::before {
+      content: '';
+      position: absolute;
+      top: -40px; right: -40px;
+      width: 220px; height: 220px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 50%;
+    }
+    .mid-banner .banner-text h2 {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+    .mid-banner .banner-text p {
+      font-size: 14px;
+      color: rgba(255,255,255,0.8);
+    }
+    .mid-banner .banner-icon {
+      font-size: 64px;
+      opacity: 0.6;
+    }
+
+    /* Carte produit overrides (image emoji) */
+    .card-img-emoji {
+      width: 100%;
+      height: 200px;
+      background: var(--accent-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 64px;
+    }
+    [data-theme="dark"] .card-img-emoji {
+      background: rgba(99,102,241,0.12);
+    }
+
+    /* Trust badges */
+    .trust-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-top: 8px;
+    }
+    .trust-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      text-align: center;
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+    .trust-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+    }
+    .trust-icon { font-size: 32px; margin-bottom: 12px; }
+    .trust-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+    .trust-desc { font-size: 13px; color: var(--text-muted); }
+
+    @media (max-width: 768px) {
+      .mid-banner    { flex-direction: column; text-align: center; }
+      .trust-row     { grid-template-columns: 1fr; gap: 12px; }
+      .stats-row     { gap: 24px; }
+      .hero          { padding: 40px 0 32px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ════ NAVBAR ════ -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="nav-logo">
+        Kmer Store <span class="dot"></span>
+      </a>
+
+      <div class="nav-search">
+        <span class="search-icon">🔍</span>
+        <input type="text" placeholder="Rechercher un produit, une catégorie…">
+      </div>
+
+      <div class="nav-actions">
+        <a href="index.html"   class="nav-link active">Accueil</a>
+        <a href="login.html"   class="nav-link">Connexion</a>
+        <a href="register.html" class="nav-link">S'inscrire</a>
+        <a href="create-product.html" class="btn btn-primary btn-sm">
+          + Publier
+        </a>
+        <button class="theme-toggle" id="themeToggle" title="Changer le thème">🌙</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ════ HERO ════ -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-eyebrow">✨ Plus de 12 000 annonces actives</div>
+      <h1>Achetez & Vendez<br>en toute <span class="highlight">confiance</span></h1>
+      <p class="hero-sub">
+        La marketplace locale pensée pour le Cameroun. Des milliers de produits, des vendeurs vérifiés, des prix justes.
+      </p>
+
+      <div class="hero-search">
+        <input type="text" placeholder="Que recherchez-vous ? iPhone, Laptop, Vélo…">
+        <button class="btn btn-primary">Rechercher</button>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-item">
+          <div class="stat-number">12 K+</div>
+          <div class="stat-label">Annonces</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">4 800+</div>
+          <div class="stat-label">Vendeurs</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">8 villes</div>
+          <div class="stat-label">Couverture</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">4.8 ★</div>
+          <div class="stat-label">Note moyenne</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════ PRODUITS ════ -->
+  <section class="section-sm">
+    <div class="container">
+
+      <!-- Filtres -->
+      <div class="filters-row">
+        <button class="filter-pill active">🏠 Tout</button>
+        <button class="filter-pill">📱 Téléphones</button>
+        <button class="filter-pill">💻 Informatique</button>
+        <button class="filter-pill">🚗 Véhicules</button>
+        <button class="filter-pill">🏡 Immobilier</button>
+        <button class="filter-pill">👗 Mode</button>
+        <button class="filter-pill"><href></href> Gaming</button>
+        <button class="filter-pill">🔧 Services</button>
+        <select class="sort-select">
+          <option>Plus récents</option>
+          <option>Prix croissant</option>
+          <option>Prix décroissant</option>
+          <option>Populaires</option>
+        </select>
+      </div>
+
+      <!-- Grille -->
+      <div class="section-head">
+        <div>
+          <div class="section-title">Annonces récentes <span>— 248 résultats</span></div>
+          <div class="section-subtitle">Mis à jour il y a quelques minutes</div>
+        </div>
+        <a href="#" class="btn btn-ghost btn-sm">Voir tout →</a>
+      </div>
+
+      <div class="product-grid">
+
+        <!-- Carte 1 -->
+        <a href="product-detail.html" class="product-card">
+          <div class="card-img card-img-emoji"> 
+          <div class="card">
+          <img src="2.jpg" alt="produit">
+          </div>
+       </div>
+          <span class="card-badge">Urgent</span>
+          <span class="card-fav">🤍</span>
+          <div class="card-body">
+            <div class="card-category">Téléphones</div>
+            <div class="card-title">iPhone 14 Pro Max 256 Go — Très bon état</div>
+            <div class="card-footer-row">
+              <div class="card-price">385 000 <span class="currency">FCFA</span></div>
+              <div class="card-location"> Douala</div>
+            </div>
+          </div>
+        </a>
+
+        <!-- Carte 2 -->
+        <a href="product-detail.html" class="product-card">
+          <div class="card-img card-img-emoji">💻</div>
+          <span class="card-fav">🤍</span>
+          <div class="card-body">
+            <div class="card-category">Informatique</div>
+            <div class="card-title">MacBook Air M2 — 8 Go RAM / 256 Go SSD</div>
+            <div class="card-footer-row">
+              <div class="card-price">750 000 <span class="currency">FCFA</span></div>
+              <div class="card-location"> Douala</div>
+            </div>
+          </div>
+        </a>
+
+        <!-- Carte 3 -->
+        <a href="product-detail.html" class="product-card">
+          <div class="card-img card-img-emoji">🎮</div>
+          <span class="card-badge">Nouveau</span>
+          <span class="card-fav">🤍</span>
+          <div class="card-body">
+            <div class="card-category">Gaming</div>
+            <div class="card-title">PlayStation 5 Standard — Avec 2 manettes</div>
+            <div class="card-footer-row">
+              <div class="card-price">340 000 <span class="currency">FCFA</span></div>
+              <div class="card-location"> Bafoussam</div>
+            </div>
+          </div>
+        </a>
+
+        <!-- Carte 4 -->
+        <a href="product-detail.html" class="product-card">
+          <div class="card-img card-img-emoji">🚗</div>
+          <span class="card-fav">🤍</span>
+          <div class="card-body">
+            <div class="card-category">Véhicules</div>
+            <div class="card-title">Toyota Corolla 2019 — 45 000 km, Automatique</div>
+            <div class="card-footer-row">
+              <div class="card-price">7 500 000 <span class="currency">FCFA</span></div>
+              <div class="card-location"> Yaoundé</div>
+            </div>
+          </div>
+        </a>
+
+        <!-- Carte 5 -->
+        <a href="product-detail.html" class="product-card">
+          <div class="card-img card-img-emoji">📸</div>
+          <span class="card-fav">🤍</span>
+          <div class="card-body">
+            <div class="card-category">Photo & Vidéo</div>
+            <div class="card-title">Canon EOS R50 + 18-45mm — Quasi neuf</div>
+            <div class="card-footer-row">
+              <div class="card-price">320 000 <span class="currency">FCFA</span></div>
+              <div class="card-location"> Douala</div>
+            </div>
+          </div>
+        </a>
+
+        <!-- Carte 6 -->
+        <a href="product-detail.html" class="product-card">
+          <div class="card-img card-img-emoji">🛋️</div>
+          <span class="card-badge">-20%</span>
+          <span class="card-fav">🤍</span>
+          <div class="card-body">
+            <div class="card-category">Maison & Déco</div>
+            <div class="card-title">Canapé angle en tissu gris — 3+2 places</div>
+            <div class="card-footer-row">
+              <div class="card-price">185 000 <span class="currency">FCFA</span></div>
+              <div class="card-location"> Yaoundé</div>
+            </div>
+          </div>
+        </a>
+
+        <!-- Carte 7 -->
+        <a href="product-detail.html" class="product-card">
+          <div class="card-img card-img-emoji">🎧</div>
+          <span class="card-fav">🤍</span>
+          <div class="card-body">
+            <div class="card-category">Audio</div>
+            <div class="card-title">Sony WH-1000XM5 — Noise cancelling, neuf</div>
+            <div class="card-footer-row">
+              <div class="card-price">145 000 <span class="currency">FCFA</span></div>
+              <div class="card-location"> Douala</div>
+            </div>
+          </div>
+        </a>
+
+        <!-- Carte 8 -->
+        <a href="product-detail.html" class="product-card">
+          <div class="card-img card-img-emoji">🏡</div>
+          <span class="card-fav">🤍</span>
+          <div class="card-body">
+            <div class="card-category">Immobilier</div>
+            <div class="card-title">Studio meublé à louer — Bastos, Yaoundé</div>
+            <div class="card-footer-row">
+              <div class="card-price">65 000 <span class="currency">FCFA/mois</span></div>
+              <div class="card-location"> Yaoundé</div>
+            </div>
+          </div>
+        </a>
+
+      </div><!-- /product-grid -->
+
+      <!-- Pagination -->
+      <div style="display:flex;justify-content:center;margin-top:36px;gap:8px;">
+        <button class="btn btn-primary btn-sm">← Précédent</button>
+        <span style="display:flex;align-items:center;gap:6px;font-size:14px;color:var(--text-muted);">Page 1 / 12</span>
+        <button class="btn btn-primary btn-sm">Suivant →</button>
+      </div>
+
+    </div><!-- /container -->
+  </section>
+
+  <!-- ════ BANNIÈRE CTA ════ -->
+  <section class="section-sm">
+    <div class="container">
+      <div class="mid-banner">
+        <div class="banner-text">
+          <h2>Vendez dès aujourd'hui</h2>
+          <p>Publiez votre annonce en moins de 2 minutes. C'est gratuit.</p>
+          <a href="create-product.html" class="btn" style="background:#fff;color:var(--accent);margin-top:16px;font-weight:700;">
+            + Publier une annonce
+          </a>
+        </div>
+        <div class="banner-icon">🚀</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════ TRUST BADGES ════ -->
+  <section class="section-sm">
+    <div class="container">
+      <div class="section-head" style="justify-content:center;text-align:center;flex-direction:column;align-items:center;">
+        <div class="section-title">Pourquoi choisir Kmer Store ?</div>
+        <div class="section-subtitle">Une marketplace pensée pour la confiance</div>
+      </div>
+      <div class="trust-row">
+        <div class="trust-card">
+          <div class="trust-icon">🔒</div>
+          <div class="trust-title">Vendeurs vérifiés</div>
+          <div class="trust-desc">Chaque vendeur est validé par notre équipe pour garantir votre sécurité.</div>
+        </div>
+        <div class="trust-card">
+          <div class="trust-icon">💬</div>
+          <div class="trust-title">Contact direct</div>
+          <div class="trust-desc">Contactez les vendeurs directement via WhatsApp ou notre messagerie.</div>
+        </div>
+        <div class="trust-card">
+          <div class="trust-icon">⭐</div>
+          <div class="trust-title">Avis authentiques</div>
+          <div class="trust-desc">Des évaluations réelles pour choisir en toute confiance.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════ FOOTER ════ -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="footer-logo">Kmer Store</div>
+          <p>La marketplace moderne du Cameroun. Achetez, vendez, et échangez en toute sécurité.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Liens</h4>
+          <ul>
+            <li><a href="index.html">Accueil</a></li>
+            <li><a href="create-product.html">Publier</a></li>
+            <li><a href="login.html">Connexion</a></li>
+            <li><a href="register.html">S'inscrire</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Catégories</h4>
+          <ul>
+            <li><a href="#">Téléphones</a></li>
+            <li><a href="#">Véhicules</a></li>
+            <li><a href="#">Immobilier</a></li>
+            <li><a href="#">Mode</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Support</h4>
+          <ul>
+            <li><a href="#">À propos</a></li>
+            <li><a href="#">Contact</a></li>
+            <li><a href="#">CGU</a></li>
+            <li><a href="#">Confidentialité</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Kmer Store. Tous droits réservés.</span>
+        <span>Fait avec ❤️ au Cameroun</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

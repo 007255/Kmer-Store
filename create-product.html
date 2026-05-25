@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Publier une annonce — Trouvaille</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ── Styles spécifiques Create Product ── */
+
+    .publish-layout {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 32px;
+      align-items: start;
+      padding: 36px 0 60px;
+    }
+
+    /* En-tête de page */
+    .page-header { padding: 36px 0 0; }
+    .page-header .page-title {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+      letter-spacing: -0.3px;
+    }
+    .page-header .page-subtitle {
+      font-size: 15px;
+      color: var(--text-muted);
+    }
+
+    /* Étapes */
+    .steps-bar {
+      display: flex;
+      gap: 0;
+      margin: 24px 0 32px;
+      position: relative;
+    }
+    .steps-bar::before {
+      content: '';
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      right: 18px;
+      height: 2px;
+      background: var(--border);
+      z-index: 0;
+    }
+    .step {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      z-index: 1;
+    }
+    .step-circle {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      transition: all var(--transition);
+    }
+    .step.active .step-circle {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .step.done .step-circle {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+    .step-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+    .step.active .step-label { color: var(--accent); font-weight: 600; }
+
+    /* Sections du formulaire */
+    .form-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 28px;
+      margin-bottom: 20px;
+      transition: background var(--transition), border-color var(--transition);
+    }
+    .form-section-title {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .form-section-title .step-num {
+      width: 26px; height: 26px;
+      background: var(--accent-light);
+      color: var(--accent);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    [data-theme="dark"] .form-section-title .step-num {
+      background: rgba(99,102,241,0.15);
+    }
+
+    /* Zone upload image */
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius-lg);
+      padding: 40px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color var(--transition), background var(--transition);
+      position: relative;
+      overflow: hidden;
+      min-height: 200px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .upload-zone:hover {
+      border-color: var(--accent);
+      background: var(--accent-light);
+    }
+    [data-theme="dark"] .upload-zone:hover {
+      background: rgba(99,102,241,0.08);
+    }
+    .upload-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+    .upload-placeholder .upload-icon {
+      font-size: 40px;
+      margin-bottom: 12px;
+      display: block;
+    }
+    .upload-placeholder .upload-text {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+    .upload-placeholder .upload-hint {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Grille thumbnails upload */
+    .thumb-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .thumb-slot {
+      aspect-ratio: 1;
+      border: 2px dashed var(--border);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: border-color var(--transition), background var(--transition);
+    }
+    .thumb-slot:hover {
+      border-color: var(--accent);
+      background: var(--accent-light);
+    }
+    .thumb-slot.filled {
+      border-style: solid;
+      border-color: var(--accent);
+      background: var(--accent-light);
+    }
+
+    /* Sélecteur de catégorie avec icônes */
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .cat-option {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .cat-option:hover { border-color: var(--accent); }
+    .cat-option.selected {
+      border-color: var(--accent);
+      background: var(--accent-light);
+    }
+    [data-theme="dark"] .cat-option.selected {
+      background: rgba(99,102,241,0.12);
+    }
+    .cat-option .cat-icon { font-size: 26px; margin-bottom: 6px; }
+    .cat-option .cat-name { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+    .cat-option.selected .cat-name { color: var(--accent); }
+
+    /* Input prix avec devise */
+    .price-input-wrap {
+      display: flex;
+      align-items: stretch;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    .price-input-wrap:focus-within {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3.5px rgba(99,102,241,0.12);
+    }
+    .price-input-wrap input {
+      flex: 1;
+      border: none;
+      outline: none;
+      padding: 12px 16px;
+      font-size: 16px;
+      font-weight: 600;
+      background: var(--bg-input);
+      color: var(--text-primary);
+    }
+    .price-currency-tag {
+      background: var(--border);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    /* Sidebar droite (conseils + aperçu) */
+    .sidebar-tips {
+      position: sticky;
+      top: 84px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .tip-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 22px;
+      transition: background var(--transition);
+    }
+    .tip-card h4 {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .tip-list { display: flex; flex-direction: column; gap: 10px; }
+    .tip-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+    .tip-item .tip-dot {
+      width: 20px; height: 20px;
+      background: var(--accent-light);
+      color: var(--accent);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    [data-theme="dark"] .tip-item .tip-dot {
+      background: rgba(99,102,241,0.15);
+    }
+
+    /* Aperçu mini carte */
+    .preview-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+    .preview-img {
+      height: 120px;
+      background: var(--accent-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+    }
+    [data-theme="dark"] .preview-img {
+      background: rgba(99,102,241,0.12);
+    }
+    .preview-body { padding: 14px; }
+    .preview-title {
+      font-size: 14px; font-weight: 600; color: var(--text-primary);
+      margin-bottom: 6px; line-height: 1.3;
+    }
+    .preview-price {
+      font-family: var(--font-display);
+      font-size: 16px; font-weight: 800; color: var(--text-primary);
+    }
+    .preview-location { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+    /* Boutons du bas */
+    .form-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+      margin-top: 8px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 900px) {
+      .publish-layout { grid-template-columns: 1fr; }
+      .sidebar-tips   { position: static; }
+      .cat-grid       { grid-template-columns: repeat(4,1fr); }
+    }
+    @media (max-width: 500px) {
+      .cat-grid   { grid-template-columns: repeat(3,1fr); }
+      .thumb-grid { grid-template-columns: repeat(3,1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ════ NAVBAR ════ -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="nav-logo">Trouvaille <span class="dot"></span></a>
+      <div class="nav-search">
+        <span class="search-icon">🔍</span>
+        <input type="text" placeholder="Rechercher…">
+      </div>
+      <div class="nav-actions">
+        <a href="index.html" class="nav-link">Accueil</a>
+        <a href="login.html" class="nav-link">Connexion</a>
+        <button class="theme-toggle" id="themeToggle">🌙</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+
+    <!-- ════ EN-TÊTE ════ -->
+    <div class="page-header">
+      <h1 class="page-title">Publier une annonce</h1>
+      <p class="page-subtitle">Décrivez votre produit en quelques étapes — c'est gratuit !</p>
+    </div>
+
+    <!-- ════ ÉTAPES ════ -->
+    <div class="steps-bar">
+      <div class="step active">
+        <div class="step-circle">1</div>
+        <span class="step-label">Catégorie</span>
+      </div>
+      <div class="step">
+        <div class="step-circle">2</div>
+        <span class="step-label">Photos</span>
+      </div>
+      <div class="step">
+        <div class="step-circle">3</div>
+        <span class="step-label">Détails</span>
+      </div>
+      <div class="step">
+        <div class="step-circle">4</div>
+        <span class="step-label">Prix</span>
+      </div>
+    </div>
+
+    <!-- ════ LAYOUT ════ -->
+    <div class="publish-layout">
+
+      <!-- ── Formulaire principal ── -->
+      <form id="createProductForm" novalidate>
+
+        <!-- 1. Catégorie -->
+        <div class="form-section animate-fade-up">
+          <div class="form-section-title">
+            <span class="step-num">1</span>
+            Choisissez une catégorie
+          </div>
+          <div class="cat-grid" id="catGrid">
+            <div class="cat-option selected" data-cat="Téléphones">
+              <div class="cat-icon">📱</div>
+              <div class="cat-name">Téléphones</div>
+            </div>
+            <div class="cat-option" data-cat="Informatique">
+              <div class="cat-icon">💻</div>
+              <div class="cat-name">Informatique</div>
+            </div>
+            <div class="cat-option" data-cat="Véhicules">
+              <div class="cat-icon">🚗</div>
+              <div class="cat-name">Véhicules</div>
+            </div>
+            <div class="cat-option" data-cat="Immobilier">
+              <div class="cat-icon">🏡</div>
+              <div class="cat-name">Immobilier</div>
+            </div>
+            <div class="cat-option" data-cat="Mode">
+              <div class="cat-icon">👗</div>
+              <div class="cat-name">Mode</div>
+            </div>
+            <div class="cat-option" data-cat="Gaming">
+              <div class="cat-icon">🎮</div>
+              <div class="cat-name">Gaming</div>
+            </div>
+            <div class="cat-option" data-cat="Maison">
+              <div class="cat-icon">🛋️</div>
+              <div class="cat-name">Maison</div>
+            </div>
+            <div class="cat-option" data-cat="Autre">
+              <div class="cat-icon">📦</div>
+              <div class="cat-name">Autre</div>
+            </div>
+          </div>
+          <!-- Catégorie cachée pour le formulaire -->
+          <input type="hidden" id="productCategory" value="Téléphones">
+        </div>
+
+        <!-- 2. Photos -->
+        <div class="form-section animate-fade-up" style="animation-delay:0.08s;">
+          <div class="form-section-title">
+            <span class="step-num">2</span>
+            Ajoutez des photos
+          </div>
+
+          <!-- Zone principale -->
+          <div class="upload-zone" id="imagePreview">
+            <input type="file" id="productImage" accept="image/*">
+            <div class="upload-placeholder">
+              <span class="upload-icon">📷</span>
+              <div class="upload-text">Glissez vos photos ici ou cliquez pour parcourir</div>
+              <div class="upload-hint">JPG, PNG, WebP — Max 5 Mo par image</div>
+            </div>
+          </div>
+
+          <!-- Slots supplémentaires -->
+          <div class="thumb-grid">
+            <div class="thumb-slot">+</div>
+            <div class="thumb-slot">+</div>
+            <div class="thumb-slot">+</div>
+            <div class="thumb-slot">+</div>
+          </div>
+          <p class="form-hint" style="margin-top:10px;">
+            💡 Les annonces avec plusieurs photos reçoivent 3× plus de contacts.
+          </p>
+        </div>
+
+        <!-- 3. Détails du produit -->
+        <div class="form-section animate-fade-up" style="animation-delay:0.16s;">
+          <div class="form-section-title">
+            <span class="step-num">3</span>
+            Détails du produit
+          </div>
+
+          <div class="auth-form">
+
+            <div class="form-group">
+              <label for="productTitle">Titre de l'annonce <span class="req">*</span></label>
+              <input
+                type="text"
+                id="productTitle"
+                class="form-control"
+                placeholder="Ex : iPhone 14 Pro Max 256 Go — Quasi neuf"
+                maxlength="80"
+              >
+              <span class="form-hint">Soyez précis : marque, modèle, capacité, état.</span>
+            </div>
+
+            <div class="form-group">
+              <label for="productDesc">Description <span class="req">*</span></label>
+              <textarea
+                id="productDesc"
+                class="form-control"
+                placeholder="Décrivez votre produit : état, utilisation, accessoires inclus, raison de la vente…"
+                rows="5"
+              ></textarea>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+              <div class="form-group">
+                <label for="productCondition">État du produit</label>
+                <select id="productCondition" class="form-control">
+                  <option>Neuf</option>
+                  <option selected>Quasi neuf</option>
+                  <option>Bon état</option>
+                  <option>État correct</option>
+                  <option>Pour pièces</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="productCity">Ville <span class="req">*</span></label>
+                <select id="productCity" class="form-control">
+                  <option value="" disabled selected>Choisir…</option>
+                  <option>Yaoundé</option>
+                  <option>Douala</option>
+                  <option>Bafoussam</option>
+                  <option>Bamenda</option>
+                  <option>Garoua</option>
+                  <option>Maroua</option>
+                  <option>Ngaoundéré</option>
+                  <option>Bertoua</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="productQuartier">Quartier / Zone</label>
+              <input
+                type="text"
+                id="productQuartier"
+                class="form-control"
+                placeholder="Ex : Bastos, Bonapriso, Akwa…"
+              >
+            </div>
+
+          </div>
+        </div>
+
+        <!-- 4. Prix -->
+        <div class="form-section animate-fade-up" style="animation-delay:0.24s;">
+          <div class="form-section-title">
+            <span class="step-num">4</span>
+            Fixez votre prix
+          </div>
+
+          <div class="auth-form">
+
+            <div class="form-group">
+              <label for="productPrice">Prix <span class="req">*</span></label>
+              <div class="price-input-wrap">
+                <input
+                  type="number"
+                  id="productPrice"
+                  placeholder="0"
+                  min="0"
+                  step="500"
+                >
+                <span class="price-currency-tag">FCFA</span>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:16px;flex-wrap:wrap;">
+              <label class="checkbox-wrap">
+                <input type="checkbox" id="priceNego" checked>
+                Prix négociable
+              </label>
+              <label class="checkbox-wrap">
+                <input type="checkbox" id="priceEchange">
+                Échange possible
+              </label>
+              <label class="checkbox-wrap">
+                <input type="checkbox" id="priceLivraison">
+                Livraison possible
+              </label>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="form-actions">
+          <a href="index.html" class="btn btn-ghost">Annuler</a>
+          <button type="button" class="btn btn-outline">
+            Enregistrer le brouillon
+          </button>
+          <button type="submit" class="btn btn-primary btn-lg">
+            🚀 Publier l'annonce
+          </button>
+        </div>
+
+      </form>
+
+      <!-- ── Sidebar conseils ── -->
+      <div class="sidebar-tips animate-fade-up" style="animation-delay:0.12s;">
+
+        <!-- Conseils -->
+        <div class="tip-card">
+          <h4>💡 Conseils pour vendre vite</h4>
+          <div class="tip-list">
+            <div class="tip-item">
+              <span class="tip-dot">1</span>
+              Ajoutez plusieurs photos de qualité — les annonces avec 5+ photos vendent 3× plus vite.
+            </div>
+            <div class="tip-item">
+              <span class="tip-dot">2</span>
+              Soyez précis dans le titre : marque, modèle, capacité et état.
+            </div>
+            <div class="tip-item">
+              <span class="tip-dot">3</span>
+              Fixez un prix juste en consultant les annonces similaires.
+            </div>
+            <div class="tip-item">
+              <span class="tip-dot">4</span>
+              Répondez rapidement aux messages pour ne pas perdre l'acheteur.
+            </div>
+          </div>
+        </div>
+
+        <!-- Aperçu dynamique -->
+        <div class="tip-card">
+          <h4>👁 Aperçu de votre annonce</h4>
+          <div class="preview-card">
+            <div class="preview-img" id="previewImg">📦</div>
+            <div class="preview-body">
+              <div class="preview-title" id="previewTitle">Titre de votre annonce…</div>
+              <div class="preview-price" id="previewPrice">— FCFA</div>
+              <div class="preview-location" id="previewLocation">📍 Ville non renseignée</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sécurité -->
+        <div class="tip-card" style="border-color:rgba(16,185,129,0.25);background:rgba(16,185,129,0.04);">
+          <h4>🛡️ Votre sécurité</h4>
+          <p style="font-size:13.5px;color:var(--text-secondary);line-height:1.65;">
+            Ne communiquez jamais vos coordonnées bancaires. Préférez les rencontres en lieu public. En cas d'abus, signalez via notre support.
+          </p>
+        </div>
+
+      </div><!-- /sidebar-tips -->
+    </div><!-- /publish-layout -->
+  </div><!-- /container -->
+
+  <script src="app.js"></script>
+  <script>
+    // ── Sélection catégorie ──
+    document.querySelectorAll('.cat-option').forEach(opt => {
+      opt.addEventListener('click', function () {
+        document.querySelectorAll('.cat-option').forEach(o => o.classList.remove('selected'));
+        this.classList.add('selected');
+        document.getElementById('productCategory').value = this.dataset.cat;
+        document.getElementById('previewImg').textContent = this.querySelector('.cat-icon').textContent;
+      });
+    });
+
+    // ── Aperçu en temps réel ──
+    const catIcons = {
+      'Téléphones':'📱','Informatique':'💻','Véhicules':'🚗',
+      'Immobilier':'🏡','Mode':'👗','Gaming':'🎮','Maison':'🛋️','Autre':'📦'
+    };
+
+    document.getElementById('productTitle').addEventListener('input', function () {
+      const val = this.value.trim();
+      document.getElementById('previewTitle').textContent = val || 'Titre de votre annonce…';
+    });
+    document.getElementById('productPrice').addEventListener('input', function () {
+      const val = parseFloat(this.value);
+      document.getElementById('previewPrice').textContent =
+        (isNaN(val) ? '—' : val.toLocaleString('fr-FR')) + ' FCFA';
+    });
+    document.getElementById('productCity').addEventListener('change', function () {
+      document.getElementById('previewLocation').textContent = '📍 ' + this.value;
+    });
+
+    // Brouillon
+    document.querySelector('.btn-outline').addEventListener('click', function () {
+      if (typeof showToast === 'function') showToast('Brouillon sauvegardé ✓', 'info');
+    });
+  </script>
+</body>
+</html>

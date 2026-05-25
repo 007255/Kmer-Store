@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connexion — Trouvaille</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ── Styles spécifiques Login ── */
+
+    body {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+    .auth-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 24px;
+      flex: 1;
+      position: relative;
+    }
+    .auth-wrapper::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 40% at 20% 40%, rgba(99,102,241,0.08), transparent),
+        radial-gradient(ellipse 50% 40% at 80% 60%, rgba(139,92,246,0.07), transparent);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .auth-card {
+      position: relative;
+      z-index: 1;
+      animation: scaleIn 0.45s cubic-bezier(0.34,1.56,0.64,1) both;
+    }
+
+    /* Social login buttons */
+    .social-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+    .btn-social {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 11px 20px;
+      background: var(--bg-input);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all var(--transition);
+      width: 100%;
+    }
+    .btn-social:hover {
+      border-color: var(--accent);
+      background: var(--accent-light);
+      transform: translateY(-1px);
+    }
+    [data-theme="dark"] .btn-social:hover {
+      background: rgba(99,102,241,0.12);
+    }
+    .btn-social .social-logo { font-size: 18px; }
+
+    /* Indicateur de chargement inline */
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Lien retour accueil */
+    .back-home {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      color: var(--text-muted);
+      transition: color var(--transition);
+      text-decoration: none;
+    }
+    .back-home:hover { color: var(--accent); }
+  </style>
+</head>
+<body>
+
+  <!-- ════ NAVBAR minimale ════ -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="nav-logo">
+        Trouvaille <span class="dot"></span>
+      </a>
+      <div class="nav-actions">
+        <a href="index.html" class="back-home">← Retour à l'accueil</a>
+        <button class="theme-toggle" id="themeToggle" title="Changer le thème">🌙</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ════ FORMULAIRE ════ -->
+  <div class="auth-wrapper">
+    <div class="auth-card">
+
+      <!-- Logo -->
+      <div class="auth-logo">Kmer Store</div>
+      <div class="auth-tagline">La marketplace de confiance 🇨🇲</div>
+
+      <div class="auth-title">Bon retour 👋</div>
+      <div class="auth-subtitle">Connectez-vous pour accéder à votre compte.</div>
+
+      <!-- Connexion sociale -->
+      <div class="social-btns">
+        <button class="btn-social">
+          <span class="social-logo">🌐</span>
+          Continuer avec Google
+        </button>
+        <button class="btn-social">
+          <span class="social-logo">📘</span>
+          Continuer avec Facebook
+        </button>
+      </div>
+
+      <div class="auth-divider">ou avec votre email</div>
+
+      <!-- Formulaire email -->
+      <form class="auth-form" id="loginForm" novalidate>
+
+        <div class="form-group">
+          <label for="email">Adresse e-mail <span class="req">*</span></label>
+          <input
+            type="email"
+            id="email"
+            class="form-control"
+            placeholder="vous@exemple.com"
+            autocomplete="email"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="password">
+            Mot de passe <span class="req">*</span>
+            <a href="#" style="float:right;color:var(--accent);font-weight:500;font-size:13px;">Oublié ?</a>
+          </label>
+          <div class="password-wrap">
+            <input
+              type="password"
+              id="password"
+              class="form-control"
+              placeholder="Votre mot de passe"
+              autocomplete="current-password"
+            >
+            <button type="button" class="password-toggle">👁</button>
+          </div>
+        </div>
+
+        <label class="checkbox-wrap">
+          <input type="checkbox" id="remember" checked>
+          Se souvenir de moi
+        </label>
+
+        <button type="submit" class="btn btn-primary btn-full btn-lg">
+          Se connecter
+        </button>
+
+      </form>
+
+      <div class="auth-footer">
+        Pas encore de compte ?
+        <a href="register.html">Créer un compte →</a>
+      </div>
+
+    </div><!-- /auth-card -->
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

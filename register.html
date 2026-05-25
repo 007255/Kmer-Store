@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Créer un compte — Trouvaille</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ── Styles spécifiques Register ── */
+
+    body {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+    .auth-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 24px;
+      flex: 1;
+      position: relative;
+    }
+    .auth-wrapper::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 55% 45% at 75% 30%, rgba(139,92,246,0.09), transparent),
+        radial-gradient(ellipse 50% 40% at 25% 70%, rgba(99,102,241,0.07), transparent);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .auth-card {
+      position: relative;
+      z-index: 1;
+      max-width: 480px;
+      animation: scaleIn 0.45s cubic-bezier(0.34,1.56,0.64,1) both;
+    }
+
+    /* Social login */
+    .social-btns {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+    .btn-social {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--bg-input);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .btn-social:hover {
+      border-color: var(--accent);
+      background: var(--accent-light);
+      transform: translateY(-1px);
+    }
+    [data-theme="dark"] .btn-social:hover {
+      background: rgba(99,102,241,0.12);
+    }
+
+    /* 2 colonnes sur grands écrans */
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    /* Barre force mot de passe */
+    .strength-wrap {
+      margin-top: -4px;
+    }
+    .strength-bar {
+      height: 4px;
+      background: var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 5px;
+    }
+    .strength-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 4px;
+      transition: width 0.3s ease, background 0.3s ease;
+    }
+    .strength-label {
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .back-home {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      color: var(--text-muted);
+      transition: color var(--transition);
+    }
+    .back-home:hover { color: var(--accent); }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 480px) {
+      .form-row { grid-template-columns: 1fr; }
+      .social-btns { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ════ NAVBAR ════ -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="nav-logo">
+        Trouvaille <span class="dot"></span>
+      </a>
+      <div class="nav-actions">
+        <a href="index.html" class="back-home">← Retour à l'accueil</a>
+        <button class="theme-toggle" id="themeToggle" title="Changer le thème">🌙</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ════ FORMULAIRE ════ -->
+  <div class="auth-wrapper">
+    <div class="auth-card">
+
+      <div class="auth-logo">Trouvaille</div>
+      <div class="auth-tagline">Rejoignez notre communauté 🎉</div>
+
+      <div class="auth-title">Créer un compte</div>
+      <div class="auth-subtitle">Gratuit, rapide, et sans engagement.</div>
+
+      <!-- Connexion sociale -->
+      <div class="social-btns">
+        <button class="btn-social">🌐 Google</button>
+        <button class="btn-social">📘 Facebook</button>
+      </div>
+
+      <div class="auth-divider">ou remplissez le formulaire</div>
+
+      <form class="auth-form" id="registerForm" novalidate>
+
+        <!-- Nom & Prénom -->
+        <div class="form-row">
+          <div class="form-group">
+            <label for="firstName">Prénom <span class="req">*</span></label>
+            <input
+              type="text"
+              id="firstName"
+              class="form-control"
+              placeholder="Jean"
+              autocomplete="given-name"
+            >
+          </div>
+          <div class="form-group">
+            <label for="lastName">Nom <span class="req">*</span></label>
+            <input
+              type="text"
+              id="lastName"
+              class="form-control"
+              placeholder="Dupont"
+              autocomplete="family-name"
+            >
+          </div>
+        </div>
+
+        <!-- Nom affiché (fusionné côté JS avec id="name") -->
+        <input type="hidden" id="name" value="">
+
+        <!-- Email -->
+        <div class="form-group">
+          <label for="email">Adresse e-mail <span class="req">*</span></label>
+          <input
+            type="email"
+            id="email"
+            class="form-control"
+            placeholder="vous@exemple.com"
+            autocomplete="email"
+          >
+        </div>
+
+        <!-- Téléphone -->
+        <div class="form-group">
+          <label for="phone">Numéro de téléphone</label>
+          <input
+            type="tel"
+            id="phone"
+            class="form-control"
+            placeholder="+237 6XX XX XX XX"
+            autocomplete="tel"
+          >
+          <span class="form-hint">Requis pour être contacté par les acheteurs.</span>
+        </div>
+
+        <!-- Ville -->
+        <div class="form-group">
+          <label for="city">Ville</label>
+          <select id="city" class="form-control">
+            <option value="" disabled selected>Choisissez votre ville</option>
+            <option>Yaoundé</option>
+            <option>Douala</option>
+            <option>Bafoussam</option>
+            <option>Bamenda</option>
+            <option>Garoua</option>
+            <option>Maroua</option>
+            <option>Ngaoundéré</option>
+            <option>Bertoua</option>
+          </select>
+        </div>
+
+        <!-- Mot de passe -->
+        <div class="form-group">
+          <label for="password">Mot de passe <span class="req">*</span></label>
+          <div class="password-wrap">
+            <input
+              type="password"
+              id="password"
+              class="form-control"
+              placeholder="8 caractères minimum"
+              autocomplete="new-password"
+            >
+            <button type="button" class="password-toggle">👁</button>
+          </div>
+          <!-- Indicateur de force -->
+          <div class="strength-wrap" id="passwordStrength">
+            <div class="strength-bar">
+              <div class="strength-bar-fill"></div>
+            </div>
+            <span class="strength-label"></span>
+          </div>
+        </div>
+
+        <!-- Confirmation -->
+        <div class="form-group">
+          <label for="passwordConfirm">Confirmer le mot de passe <span class="req">*</span></label>
+          <div class="password-wrap">
+            <input
+              type="password"
+              id="passwordConfirm"
+              class="form-control"
+              placeholder="Répétez votre mot de passe"
+              autocomplete="new-password"
+            >
+            <button type="button" class="password-toggle">👁</button>
+          </div>
+        </div>
+
+        <!-- CGU -->
+        <label class="checkbox-wrap">
+          <input type="checkbox" id="terms">
+          J'accepte les
+          <a href="#" style="color:var(--accent);font-weight:600;">conditions d'utilisation</a>
+          et la
+          <a href="#" style="color:var(--accent);font-weight:600;">politique de confidentialité</a>.
+        </label>
+
+        <!-- Newsletter optionnelle -->
+        <label class="checkbox-wrap">
+          <input type="checkbox" id="newsletter" checked>
+          Recevoir les nouvelles annonces par e-mail (optionnel)
+        </label>
+
+        <button type="submit" class="btn btn-primary btn-full btn-lg">
+          Créer mon compte
+        </button>
+
+      </form>
+
+      <div class="auth-footer">
+        Déjà un compte ?
+        <a href="login.html">Se connecter →</a>
+      </div>
+
+    </div><!-- /auth-card -->
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    // Fusionner prénom + nom dans le champ caché "name" avant soumission
+    document.getElementById('registerForm').addEventListener('input', () => {
+      const first = document.getElementById('firstName').value.trim();
+      const last  = document.getElementById('lastName').value.trim();
+      document.getElementById('name').value = `${first} ${last}`.trim();
+    });
+  </script>
+</body>
+</html>
